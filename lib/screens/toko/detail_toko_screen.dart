@@ -32,23 +32,33 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
     final user = Provider.of<AuthProvider>(context).currentUser;
     
     return Scaffold(
+      backgroundColor: const Color(0xFFFAF6F0),
       appBar: AppBar(
-        title: const Text('Detail Toko'),
+        title: const Text(
+          'Detail Toko',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
           if (user != null)
-            Consumer<FavoritProvider>(
-              builder: (context, favProvider, child) {
-                final isFav = favProvider.favoritToko.any((t) => t.id == widget.toko.id);
-                return IconButton(
-                  icon: Icon(
-                    isFav ? Icons.favorite : Icons.favorite_border,
-                    color: isFav ? Colors.red : null,
-                  ),
-                  onPressed: () {
-                    favProvider.toggleFavorit(user.id!, widget.toko);
-                  },
-                );
-              },
+            Padding(
+              padding: const EdgeInsets.only(right: 12.0),
+              child: Consumer<FavoritProvider>(
+                builder: (context, favProvider, child) {
+                  final isFav = favProvider.favoritToko.any((t) => t.id == widget.toko.id);
+                  return IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: isFav ? Colors.redAccent : const Color(0xFF3E2723),
+                      size: 26,
+                    ),
+                    onPressed: () {
+                      favProvider.toggleFavorit(user.id!, widget.toko);
+                    },
+                  );
+                },
+              ),
             ),
         ],
       ),
@@ -56,90 +66,134 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Image Header
+            // Image Header dengan lengkungan mewah di bawah
             Container(
-              height: 250,
-              color: Colors.brown[100],
-              child: widget.toko.foto != null
-                  ? Image.file(
-                      File(widget.toko.foto!),
-                      fit: BoxFit.cover,
-                    )
-                  : const Icon(Icons.store, size: 100, color: Colors.brown),
+              height: 260,
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF3E2723).withOpacity(0.06),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: widget.toko.foto != null
+                    ? Image.file(
+                        File(widget.toko.foto!),
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        color: const Color(0xFFF3EDE4),
+                        child: const Icon(Icons.store_outlined, size: 80, color: Color(0xFF8D7E71)),
+                      ),
+              ),
             ),
             
             Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     widget.toko.namaToko,
                     style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF3E2723),
+                      letterSpacing: -0.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
+                  
                   if (widget.toko.distance != null) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.blue[50],
-                        borderRadius: BorderRadius.circular(20),
+                        color: const Color(0xFFD4A373).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.directions_run, size: 16, color: Colors.blue[700]),
-                          const SizedBox(width: 4),
+                          const Icon(Icons.directions_walk_rounded, size: 16, color: Color(0xFF3E2723)),
+                          const SizedBox(width: 6),
                           Text(
                             'Berjarak ${widget.toko.distance!.toStringAsFixed(2)} km dari lokasi Anda',
-                            style: TextStyle(
-                              color: Colors.blue[700],
-                              fontWeight: FontWeight.w600,
+                            style: const TextStyle(
+                              color: Color(0xFF3E2723),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                   ],
                   
-                  const Divider(),
-                  const SizedBox(height: 16),
+                  // Informasi Alamat / Kontak Card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF3E2723).withOpacity(0.03),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        _buildInfoRow(Icons.location_on_outlined, 'Alamat', widget.toko.alamat),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.0),
+                          child: Divider(height: 1, color: Color(0xFFFAF6F0)),
+                        ),
+                        _buildInfoRow(Icons.map_outlined, 'Kecamatan', widget.toko.kecamatan),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.0),
+                          child: Divider(height: 1, color: Color(0xFFFAF6F0)),
+                        ),
+                        _buildInfoRow(Icons.phone_outlined, 'Telepon', widget.toko.telepon),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
 
-                  _buildInfoRow(Icons.location_on, 'Alamat', widget.toko.alamat),
-                  const SizedBox(height: 12),
-                  _buildInfoRow(Icons.map, 'Kecamatan', widget.toko.kecamatan),
-                  const SizedBox(height: 12),
-                  _buildInfoRow(Icons.phone, 'Telepon', widget.toko.telepon),
-                  
-                  const SizedBox(height: 16),
-                  const Divider(),
-                  const SizedBox(height: 16),
-
+                  // Deskripsi Section
                   const Text(
                     'Deskripsi',
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF3E2723),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     widget.toko.deskripsi ?? 'Tidak ada deskripsi',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       height: 1.5,
-                      color: Colors.black87,
+                      color: Color(0xFF5D4E43),
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 36),
                   
+                  // Tombol Aksi di Peta
                   SizedBox(
                     width: double.infinity,
+                    height: 56,
                     child: ElevatedButton.icon(
                       onPressed: () {
                         Navigator.push(
@@ -150,17 +204,18 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(18),
                         ),
-                        backgroundColor: Colors.brown,
+                        backgroundColor: const Color(0xFF3E2723),
                         foregroundColor: Colors.white,
+                        elevation: 4,
+                        shadowColor: const Color(0xFF3E2723).withOpacity(0.3),
                       ),
-                      icon: const Icon(Icons.map),
+                      icon: const Icon(Icons.map_outlined),
                       label: const Text(
-                        'Lihat di Peta',
-                        style: TextStyle(fontSize: 16),
+                        'Lihat Rute di Peta',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -177,8 +232,15 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: Colors.brown, size: 20),
-        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF3E2723).withOpacity(0.06),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: const Color(0xFF3E2723), size: 18),
+        ),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,16 +248,19 @@ class _DetailTokoScreenState extends State<DetailTokoScreen> {
               Text(
                 title,
                 style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
+                  color: Color(0xFF8D7E71),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF3E2723),
                 ),
               ),
             ],

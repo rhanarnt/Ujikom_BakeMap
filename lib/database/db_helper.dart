@@ -4,18 +4,26 @@ import '../models/user_model.dart';
 import '../models/toko_model.dart';
 import '../models/favorit_model.dart';
 
+/// Helper class untuk mengelola database SQLite aplikasi (inisialisasi, pembuatan tabel, seeding, dan CRUD).
 class DatabaseHelper {
+  // Instansi singleton dari DatabaseHelper
   static final DatabaseHelper instance = DatabaseHelper._init();
+  
+  // Objek database SQLite internal
   static Database? _database;
 
+  // Konstruktor privat untuk memastikan instansi database bersifat tunggal (singleton)
   DatabaseHelper._init();
 
+  // Getter asinkron untuk mendapatkan instansi database yang aktif
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('bakemap_jember.db');
+    // Menginisialisasi database jika belum pernah dibuat
+    _database = await _initDB('bakemap_jember_v2.db');
     return _database!;
   }
 
+  /// Membuka file database SQLite di direktori penyimpanan lokal perangkat.
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
@@ -27,7 +35,9 @@ class DatabaseHelper {
     );
   }
 
+  /// Membuat tabel-tabel utama (users, toko, favorit) saat database pertama kali dibuat.
   Future _createDB(Database db, int version) async {
+    // Membuat tabel 'users' untuk data pengguna
     await db.execute('''
       CREATE TABLE users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,6 +48,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Membuat tabel 'toko' untuk informasi toko bahan kue
     await db.execute('''
       CREATE TABLE toko (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,6 +63,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Membuat tabel relasi 'favorit' dengan constraint Foreign Key
     await db.execute('''
       CREATE TABLE favorit (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,145 +74,84 @@ class DatabaseHelper {
       )
     ''');
 
+    // Mengisi database awal dengan daftar toko bahan kue default (seeding)
     await _seedToko(db);
   }
 
+  /// Mengisi data awal (seeding) toko-toko bahan kue di Jember ke dalam tabel toko dengan data asli.
   Future _seedToko(Database db) async {
     final List<Map<String, dynamic>> initialToko = [
       {
-        'nama_toko': 'Inti Sari Bahan Kue',
-        'alamat': 'Jl. Diponegoro No. 12',
+        'nama_toko': 'HMS (Toko Bahan Kue)',
+        'alamat': 'Jl. KH Achmad Dahlan, Kebondalem, Kepatihan',
         'kecamatan': 'Kaliwates',
         'telepon': '081234567890',
-        'latitude': -8.1711,
+        'latitude': -8.1689,
         'longitude': 113.7022,
-        'deskripsi': 'Menjual berbagai macam bahan kue lengkap dengan harga grosir.'
+        'deskripsi': 'Menyediakan aneka bahan, peralatan, hingga dekorasi kue lengkap dengan harga bersaing.'
       },
       {
-        'nama_toko': 'Mutiara Bahan Kue',
-        'alamat': 'Jl. Gajah Mada No. 45',
+        'nama_toko': 'Jecho Tobaku',
+        'alamat': 'Jl. Kenanga No. 6, Jember Kidul',
         'kecamatan': 'Kaliwates',
         'telepon': '081234567891',
-        'latitude': -8.1695,
-        'longitude': 113.7011,
-        'deskripsi': 'Spesialis bahan roti, cake, dan peralatan baking.'
+        'latitude': -8.1748,
+        'longitude': 113.6965,
+        'deskripsi': 'Menyediakan berbagai bahan, peralatan kue, hingga kebutuhan kemasan seperti plastik, mika, dan dus.'
       },
       {
-        'nama_toko': 'Makmur Jaya',
-        'alamat': 'Jl. Hayam Wuruk No. 8',
+        'nama_toko': 'Toko Alat & Bahan Kue Vanilla',
+        'alamat': 'Jl. Sultan Agung, Kepatihan',
         'kecamatan': 'Kaliwates',
         'telepon': '081234567892',
-        'latitude': -8.1730,
-        'longitude': 113.6950,
-        'deskripsi': 'Toko perlengkapan kue terlengkap di Jember.'
+        'latitude': -8.1703149,
+        'longitude': 113.6980337,
+        'deskripsi': 'Toko alat dan bahan kue strategis di pusat kota Jember dekat Alun-alun.'
       },
       {
-        'nama_toko': 'Harapan Jaya',
-        'alamat': 'Jl. Trunojoyo No. 90',
-        'kecamatan': 'Patrang',
+        'nama_toko': 'Mocca (Toko Bahan Kue)',
+        'alamat': 'Jl. Gajah Mada No. 148, Kaliwates',
+        'kecamatan': 'Kaliwates',
         'telepon': '081234567893',
-        'latitude': -8.1650,
-        'longitude': 113.7000,
-        'deskripsi': 'Bahan kue, plastik, dan dus roti.'
+        'latitude': -8.1763095,
+        'longitude': 113.6832967,
+        'deskripsi': 'Salah satu pusat perbelanjaan bahan kue dan dekorasi terlengkap di Jember.'
       },
       {
-        'nama_toko': 'Sari Manis',
-        'alamat': 'Jl. Kalimantan No. 3',
+        'nama_toko': 'Tobaku Moka',
+        'alamat': 'Jl. Basuki Rahmat No. 59, Sumbersari',
         'kecamatan': 'Sumbersari',
         'telepon': '081234567894',
-        'latitude': -8.1666,
-        'longitude': 113.7150,
-        'deskripsi': 'Dekat dengan kampus, cocok untuk mahasiswa.'
+        'latitude': -8.1963665,
+        'longitude': 113.7001605,
+        'deskripsi': 'Menyediakan berbagai macam bahan kue, loyang, cetakan, dan hiasan kue.'
       },
       {
-        'nama_toko': 'Sempurna Toko Kue',
-        'alamat': 'Jl. Riau No. 11',
-        'kecamatan': 'Sumbersari',
+        'nama_toko': 'Tristar Plastik & Bahan Kue',
+        'alamat': 'Jl. PB Sudirman No. 18, Jemberlor',
+        'kecamatan': 'Patrang',
         'telepon': '081234567895',
-        'latitude': -8.1680,
-        'longitude': 113.7120,
-        'deskripsi': 'Bahan kue kualitas premium.'
+        'latitude': -8.1610,
+        'longitude': 113.7040,
+        'deskripsi': 'Menyediakan plastik kemasan, dus kue, cup, dan beraneka bahan pembuat roti.'
       },
       {
-        'nama_toko': 'Bintang Terang',
-        'alamat': 'Jl. A. Yani No. 50',
+        'nama_toko': 'LaRisso Supermarket (Section Tobaku)',
+        'alamat': 'Jl. KH Shiddiq No. 43, Kaliwates',
         'kecamatan': 'Kaliwates',
         'telepon': '081234567896',
-        'latitude': -8.1700,
-        'longitude': 113.6900,
-        'deskripsi': 'Supplier bahan kue terpercaya.'
+        'latitude': -8.1812,
+        'longitude': 113.6978,
+        'deskripsi': 'Supermarket modern dengan area khusus bahan kue yang cukup lengkap.'
       },
       {
-        'nama_toko': 'Cemerlang Bahan Kue',
-        'alamat': 'Jl. Letjen Soeprapto No. 22',
-        'kecamatan': 'Sumbersari',
+        'nama_toko': 'Istana Kue Jember',
+        'alamat': 'Jl. Sultan Agung No. 160, Kaliwates',
+        'kecamatan': 'Kaliwates',
         'telepon': '081234567897',
-        'latitude': -8.1600,
-        'longitude': 113.7250,
-        'deskripsi': 'Kebutuhan kue dan roti untuk cafe dan rumahan.'
-      },
-      {
-        'nama_toko': 'Kencana',
-        'alamat': 'Jl. Raya Rambipuji No. 1',
-        'kecamatan': 'Rambipuji',
-        'telepon': '081234567898',
-        'latitude': -8.2100,
-        'longitude': 113.6100,
-        'deskripsi': 'Toko bahan kue terdekat di area Rambipuji.'
-      },
-      {
-        'nama_toko': 'Sinar Makmur',
-        'alamat': 'Jl. Raya Tanggul No. 44',
-        'kecamatan': 'Tanggul',
-        'telepon': '081234567899',
-        'latitude': -8.1650,
-        'longitude': 113.4500,
-        'deskripsi': 'Pusat belanja bahan kue daerah Tanggul.'
-      },
-      {
-        'nama_toko': 'Pilihan Bunda',
-        'alamat': 'Jl. Raya Ambulu No. 80',
-        'kecamatan': 'Ambulu',
-        'telepon': '081234567800',
-        'latitude': -8.3400,
-        'longitude': 113.6200,
-        'deskripsi': 'Bahan dan cetakan kue lengkap.'
-      },
-      {
-        'nama_toko': 'Surya Kue',
-        'alamat': 'Jl. Raya Puger No. 25',
-        'kecamatan': 'Puger',
-        'telepon': '081234567801',
-        'latitude': -8.3700,
-        'longitude': 113.4700,
-        'deskripsi': 'Toko kue andalan masyarakat Puger.'
-      },
-      {
-        'nama_toko': 'Rukun Jaya',
-        'alamat': 'Jl. Raya Kencong No. 12',
-        'kecamatan': 'Kencong',
-        'telepon': '081234567802',
-        'latitude': -8.2700,
-        'longitude': 113.3600,
-        'deskripsi': 'Tersedia mentega, tepung, cokelat dll.'
-      },
-      {
-        'nama_toko': 'Maju Jaya',
-        'alamat': 'Jl. Raya Balung No. 70',
-        'kecamatan': 'Balung',
-        'telepon': '081234567803',
-        'latitude': -8.2700,
-        'longitude': 113.5400,
-        'deskripsi': 'Lengkap dan murah.'
-      },
-      {
-        'nama_toko': 'Aneka Ragam',
-        'alamat': 'Jl. Raya Wuluhan No. 15',
-        'kecamatan': 'Wuluhan',
-        'telepon': '081234567804',
-        'latitude': -8.3500,
-        'longitude': 113.5400,
-        'deskripsi': 'Berbagai varian bahan kue dan packaging.'
+        'latitude': -8.1712,
+        'longitude': 113.6948,
+        'deskripsi': 'Menyediakan aneka bahan kue, tepung, pengembang, perasa, serta cetakan kue terlengkap.'
       },
     ];
 
@@ -209,7 +160,9 @@ class DatabaseHelper {
     }
   }
 
-  // --- User CRUD ---
+  // --- Operasi CRUD Pengguna (Users) ---
+  
+  /// Membuat baris data pengguna baru di database.
   Future<UserModel> createUser(UserModel user) async {
     final db = await instance.database;
     final id = await db.insert('users', user.toMap());
@@ -217,6 +170,7 @@ class DatabaseHelper {
     return user;
   }
 
+  /// Mencari data pengguna berdasarkan alamat email.
   Future<UserModel?> getUserByEmail(String email) async {
     final db = await instance.database;
     final maps = await db.query(
@@ -232,6 +186,7 @@ class DatabaseHelper {
     }
   }
 
+  /// Mendapatkan detail informasi pengguna berdasarkan ID unik.
   Future<UserModel?> getUserById(int id) async {
     final db = await instance.database;
     final maps = await db.query(
@@ -247,6 +202,7 @@ class DatabaseHelper {
     }
   }
 
+  /// Memperbarui informasi profil atau password pengguna di tabel SQLite.
   Future<int> updateUser(UserModel user) async {
     final db = await instance.database;
     return db.update(
@@ -257,7 +213,9 @@ class DatabaseHelper {
     );
   }
 
-  // --- Toko CRUD ---
+  // --- Operasi CRUD Toko ---
+  
+  /// Mengambil semua data toko bahan kue yang diurutkan secara alfabetis.
   Future<List<TokoModel>> getAllToko() async {
     final db = await instance.database;
     final orderBy = 'nama_toko ASC';
@@ -265,6 +223,7 @@ class DatabaseHelper {
     return result.map((json) => TokoModel.fromMap(json)).toList();
   }
   
+  /// Mencari toko berdasarkan nama (keyword) dan/atau filter kecamatan tertentu.
   Future<List<TokoModel>> searchToko(String keyword, String? kecamatan) async {
     final db = await instance.database;
     String whereString = "nama_toko LIKE ?";
@@ -279,12 +238,15 @@ class DatabaseHelper {
     return result.map((json) => TokoModel.fromMap(json)).toList();
   }
 
-  // --- Favorit CRUD ---
+  // --- Operasi CRUD Favorit ---
+  
+  /// Menyimpan toko bahan kue ke dalam daftar favorit pengguna.
   Future<int> addFavorit(FavoritModel favorit) async {
     final db = await instance.database;
     return await db.insert('favorit', favorit.toMap());
   }
 
+  /// Menghapus toko bahan kue dari daftar favorit pengguna.
   Future<int> removeFavorit(int userId, int tokoId) async {
     final db = await instance.database;
     return await db.delete(
@@ -294,6 +256,7 @@ class DatabaseHelper {
     );
   }
 
+  /// Memeriksa apakah relasi favorit antara pengguna dan toko sudah ada di database.
   Future<bool> isFavorit(int userId, int tokoId) async {
     final db = await instance.database;
     final result = await db.query(
@@ -304,6 +267,7 @@ class DatabaseHelper {
     return result.isNotEmpty;
   }
 
+  /// Mengambil semua toko bahan kue yang difavoritkan oleh pengguna menggunakan perintah JOIN.
   Future<List<TokoModel>> getFavoritByUser(int userId) async {
     final db = await instance.database;
     final result = await db.rawQuery('''
@@ -314,6 +278,7 @@ class DatabaseHelper {
     return result.map((json) => TokoModel.fromMap(json)).toList();
   }
 
+  /// Menutup koneksi database SQLite secara aman.
   Future close() async {
     final db = await instance.database;
     db.close();
